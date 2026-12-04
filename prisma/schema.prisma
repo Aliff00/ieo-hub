@@ -144,3 +144,67 @@ model ProgramParticipant {
 
   @@unique([userId, programId])
 }
+
+model HubMessage {
+  id        String   @id @default(cuid())
+  channelId String
+  role      String   // "user" | "assistant"
+  speakerId String?
+  content   String   @db.Text
+  createdAt DateTime @default(now())
+
+  @@index([channelId, createdAt])
+}
+
+model HubChannelState {
+  id             String   @id @default(cuid())
+  channelId      String   @unique
+  unread         Boolean  @default(false)
+  lastActivityAt DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model HubDecision {
+  id             String   @id @default(cuid())
+  channelId      String
+  title          String
+  department     String
+  reportedBy     String
+  summary        String   @db.Text
+  recommendation String   @db.Text
+  status         String   @default("pending") // "pending" | "approved" | "declined" | "revising"
+  ceoNote        String?  @db.Text
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([channelId, status])
+}
+
+model HubAssetRecord {
+  id        String   @id @default(cuid())
+  roomId    String
+  roomName  String
+  assetName String
+  category  String   @default("Asset")
+  qty       String   @default("1")
+  owner     String?
+  status    String   @default("Active")
+  note      String?  @db.Text
+  updatedBy String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([roomId, assetName])
+}
+
+model HubPipelineItem {
+  id          String   @id @default(cuid())
+  title       String
+  partnerName String
+  stage       String   @default("Scoping")
+  department  String
+  ownerId     String
+  summary     String   @db.Text
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
